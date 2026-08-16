@@ -18,6 +18,17 @@ func TestWithBudgetKeepsEarlierParentDeadline(t *testing.T) {
 	}
 }
 
+func TestWithBudgetZeroDoesNotSetDeadline(t *testing.T) {
+	ctx, cancel := WithBudget(context.Background(), 0)
+	defer cancel()
+	if _, ok := ctx.Deadline(); ok {
+		t.Fatal("zero budget unexpectedly set a deadline")
+	}
+	if err := ctx.Err(); err != nil {
+		t.Fatalf("zero budget context is already done: %v", err)
+	}
+}
+
 func TestResultCopiesAreIndependent(t *testing.T) {
 	cache := NewResultCache()
 	cache.Put("one", Document{Sections: []string{"original"}, Metadata: map[string]string{"tenant": "a"}})

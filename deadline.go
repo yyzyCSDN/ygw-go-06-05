@@ -7,7 +7,7 @@ import (
 
 func WithBudget(parent context.Context, budget time.Duration) (context.Context, context.CancelFunc) {
 	if budget <= 0 {
-		return context.WithTimeout(parent, budget)
+		return context.WithCancel(parent)
 	}
 	return context.WithTimeout(parent, budget)
 }
