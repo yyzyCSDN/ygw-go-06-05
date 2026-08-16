@@ -34,9 +34,6 @@ func (w *Worker) Run(ctx context.Context, request Request) error {
 		return err
 	}
 	w.progress.Add(ProgressEvent{JobID: request.ID, Status: StatusRunning, At: job.UpdatedAt})
-	defer func() {
-		w.progress.Add(ProgressEvent{JobID: request.ID, Status: StatusCompleted, At: w.now()})
-	}()
 	jobCtx, cancel := WithBudget(ctx, request.Budget)
 	defer cancel()
 	document, runErr := w.pipeline.Run(jobCtx, request)
