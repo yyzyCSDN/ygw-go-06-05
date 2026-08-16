@@ -41,7 +41,7 @@ func (w *Worker) Run(ctx context.Context, request Request) error {
 	if runErr != nil {
 		job.Status = StatusFailed
 		job.Error = runErr.Error()
-		_ = w.repository.Save(ctx, job)
+		_ = w.repository.Save(context.WithoutCancel(ctx), job)
 		w.progress.Add(ProgressEvent{JobID: request.ID, Status: StatusFailed, At: job.UpdatedAt})
 		return runErr
 	}
