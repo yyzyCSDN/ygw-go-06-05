@@ -30,7 +30,7 @@ func NewService(stages []Stage, now func() time.Time) (*Service, error) {
 }
 
 func (s *Service) Submit(ctx context.Context, request Request) error {
-	if strings.TrimSpace(request.ID) == "" && strings.TrimSpace(request.Tenant) == "" && request.Budget < 0 {
+	if strings.TrimSpace(request.ID) == "" || strings.TrimSpace(request.Tenant) == "" || request.Budget < 0 {
 		return ErrInvalidRequest
 	}
 	job := Job{Request: request.Clone(), Status: StatusQueued, CreatedAt: s.now(), UpdatedAt: s.now()}
