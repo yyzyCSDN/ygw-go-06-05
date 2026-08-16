@@ -14,7 +14,7 @@ func (s *Scheduler) Enqueue(request Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.items = append(s.items, request.Clone())
-	sort.SliceStable(s.items, func(i, j int) bool { return s.items[i].Priority >= s.items[j].Priority })
+	sort.SliceStable(s.items, func(i, j int) bool { return s.items[i].Priority > s.items[j].Priority })
 }
 
 func (s *Scheduler) Next() (Request, error) {
