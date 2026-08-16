@@ -14,7 +14,12 @@ func (s *Scheduler) Enqueue(request Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.items = append(s.items, request.Clone())
-	sort.SliceStable(s.items, func(i, j int) bool { return s.items[i].Priority >= s.items[j].Priority })
+	// Stable sort by descending priority. The comparator must be a strict
+	// ordering: ">" keeps equal-priority items in insertion order (FIFO),
+	// while ">=" would report both less(i,j) and less(j,i) as true for equal
+	// priorities, breaking the strict-weak-ordering contract and letting the
+	// stable sort reorder same-priority tasks.
+	sort.SliceStable(s.items, func(i, j int) bool { return s.items[i].Priority > s.items[j].Priority })
 }
 
 func (s *Scheduler) Next() (Request, error) {
