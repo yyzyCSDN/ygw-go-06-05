@@ -41,7 +41,13 @@ func (w *Worker) Run(ctx context.Context, request Request) error {
 	if runErr != nil {
 		job.Status = StatusFailed
 		job.Error = runErr.Error()
-		_ = w.repository.Save(ctx, job)
+		// Persist the terminal failure with a fresh context. The run usually
+		// ends here precisely because the caller cancelled ctx, and
+		// Repository.Save refuses to write once ctx.Err() is set — using that
+		// same cancelled ctx would silently drop the failure and leave the job
+		// stuck in "running" forever. runErr (wrapping the original
+		// context.Canceled) is still returned to the caller unchanged.
+		_ = w.repository.Save(context.Background(), job)
 		w.progress.Add(ProgressEvent{JobID: request.ID, Status: StatusFailed, At: job.UpdatedAt})
 		return runErr
 	}
